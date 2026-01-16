@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../user_data.dart';
-
-
+import '../database/database_helper.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -18,7 +16,7 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController dobController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
-  TextEditingController();
+      TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -30,36 +28,34 @@ class _SignupPageState extends State<SignupPage> {
           key: _formKey,
           child: ListView(
             children: [
-              // Name
+              // NAME
               TextFormField(
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Name'),
                 validator: (value) =>
-                value!.isEmpty ? 'Enter name' : null,
-                ),
+                    value == null || value.isEmpty ? 'Enter name' : null,
+              ),
 
-                const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-
-                  // Email
-                  TextFormField(
-                  controller: emailController,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                  validator: (value) {
+              // EMAIL
+              TextFormField(
+                controller: emailController,
+                decoration: const InputDecoration(labelText: 'Email'),
+                validator: (value) {
                   if (value == null || value.isEmpty) {
-                  return "Email required";
+                    return "Email required";
                   }
                   if (!value.contains('@') || !value.contains('.com')) {
-                  return "Enter a valid email";
+                    return "Enter a valid email";
                   }
                   return null;
-                  },
-                  ),
+                },
+              ),
 
+              const SizedBox(height: 10),
 
-          const SizedBox(height: 10),
-
-              // DOB
+              // DATE OF BIRTH
               TextFormField(
                 controller: dobController,
                 readOnly: true,
@@ -74,42 +70,41 @@ class _SignupPageState extends State<SignupPage> {
 
                   if (pickedDate != null) {
                     dobController.text =
-                    "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+                        "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
                   }
                 },
                 validator: (value) =>
-                value!.isEmpty ? 'Select DOB' : null,
+                    value == null || value.isEmpty ? 'Select DOB' : null,
               ),
 
               const SizedBox(height: 10),
 
-          // Password
-          TextFormField(
-            controller: passwordController,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Password'),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Enter password';
-              }
-              if (value.length < 6) {
-                return 'Password must be at least 6 characters';
-              }
-              return null;
-            },
-          ),
+              // PASSWORD
+              TextFormField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Password'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Enter password';
+                  }
+                  if (value.length < 6) {
+                    return 'Password must be at least 6 characters';
+                  }
+                  return null;
+                },
+              ),
 
+              const SizedBox(height: 10),
 
-          const SizedBox(height: 10),
-
-              // Confirm Password
+              // CONFIRM PASSWORD
               TextFormField(
                 controller: confirmPasswordController,
                 obscureText: true,
                 decoration:
-                const InputDecoration(labelText: 'Confirm Password'),
+                    const InputDecoration(labelText: 'Confirm Password'),
                 validator: (value) {
-                  if (value!.isEmpty) {
+                  if (value == null || value.isEmpty) {
                     return 'Confirm password';
                   }
                   if (value != passwordController.text) {
@@ -121,30 +116,33 @@ class _SignupPageState extends State<SignupPage> {
 
               const SizedBox(height: 20),
 
-              // Register Button
+              // REGISTER BUTTON
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    if (passwordController.text != confirmPasswordController.text) {
+                    try {
+                      await DatabaseHelper.instance.insertUser({
+                        'username': nameController.text.trim(),
+                        'email': emailController.text.trim(),
+                        'password': passwordController.text.trim(),
+                      });
+
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Passwords do not match")),
+                        const SnackBar(
+                            content: Text('Registration Successful')),
                       );
-                      return;
+
+                      Navigator.pop(context); // back to login
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('User already exists')),
+                      );
                     }
-
-                    registeredEmail = emailController.text;
-                    registeredPassword = passwordController.text;
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Registered Successfully")),
-                    );
-
-                    Navigator.pop(context);
                   }
                 },
-                child: const Text('Register'),
+                child: const Text('Sign Up'),
               ),
-
             ],
           ),
         ),

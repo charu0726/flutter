@@ -6,11 +6,7 @@ plugins {
 }
 
 android {
-<<<<<<< HEAD
     namespace = "com.example.vgapplication"
-=======
-    namespace = "com.visionguard.app.new_flutter_proj"
->>>>>>> origin/flutter-frontend
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,11 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-<<<<<<< HEAD
         applicationId = "com.example.vgapplication"
-=======
-        applicationId = "com.visionguard.app.new_flutter_proj"
->>>>>>> origin/flutter-frontend
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

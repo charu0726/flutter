@@ -81,7 +81,7 @@ class DatabaseHelper {
 Future<UserModel?> loginUser(String email, String password) async {
   final db = await database;
 
-  var result = await db.query(
+  final result = await db.query(
     'users',
     where: 'email = ? AND password = ?',
     whereArgs: [email, password],

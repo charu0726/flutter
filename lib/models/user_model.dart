@@ -1,12 +1,14 @@
 class UserModel {
-  final int userId;
+  final int? userId;
   final String username;
   final String email;
+  final String password;
 
   UserModel({
-    required this.userId,
+    this.userId,
     required this.username,
     required this.email,
+    required this.password,
   });
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
@@ -14,6 +16,16 @@ class UserModel {
       userId: map['user_id'],
       username: map['username'],
       email: map['email'],
+      password: map['password'],
     );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'user_id': userId,
+      'username': username,
+      'email': email,
+      'password': password,
+    };
   }
 }

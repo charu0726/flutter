@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import '../user_data.dart';
-
-
+import '../database/database_helper.dart';
+import '../models/user_model.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,6 +14,7 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController passwordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+  final DatabaseHelper db = DatabaseHelper.instance;
 
   String selectedRole = 'User';
 
@@ -29,7 +29,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Username
+              // EMAIL
               TextFormField(
                 controller: emailController,
                 decoration: const InputDecoration(labelText: 'Email'),
@@ -37,17 +37,16 @@ class _LoginPageState extends State<LoginPage> {
                   if (value == null || value.isEmpty) {
                     return 'Email required';
                   }
-                  if (!value.contains('@') || !value.contains('.com')) {
+                  if (!value.contains('@')) {
                     return 'Enter valid email';
                   }
                   return null;
                 },
               ),
 
-
               const SizedBox(height: 10),
 
-              // Password
+              // PASSWORD
               TextFormField(
                 controller: passwordController,
                 decoration: const InputDecoration(labelText: 'Password'),
@@ -63,10 +62,9 @@ class _LoginPageState extends State<LoginPage> {
                 },
               ),
 
-
               const SizedBox(height: 10),
 
-              // Dropdown
+              // ROLE
               DropdownButtonFormField<String>(
                 value: selectedRole,
                 decoration: const InputDecoration(labelText: 'Select Role'),
@@ -79,59 +77,51 @@ class _LoginPageState extends State<LoginPage> {
                     selectedRole = value!;
                   });
                 },
-                validator: (value) =>
-                value == null ? 'Please select a role' : null,
               ),
-
 
               const SizedBox(height: 20),
 
-              // Login Button
+              // LOGIN BUTTON
               ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    if (registeredEmail == null || registeredPassword == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Please register first")),
-                      );
-                      return;
-                    }
+                onPressed: () async {
+                  if (!_formKey.currentState!.validate()) return;
 
-                    if (emailController.text.trim() != registeredEmail ||
-                        passwordController.text != registeredPassword) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Invalid email or password")),
-                      );
-                      return;
-                    }
+                  UserModel? user = await db.loginUser(
+                    emailController.text.trim(),
+                    passwordController.text.trim(),
+                  );
 
+                  if (user == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Login Successful")),
+                      const SnackBar(
+                        content: Text("Invalid email or password"),
+                      ),
                     );
+                    return;
+                  }
 
-                    // ROLE BASED NAVIGATION (ONLY ONCE)
-                    isParent = selectedRole == 'Parent';
-                    if (selectedRole == 'Parent') {
-                      Navigator.pushReplacementNamed(context, '/parentSetup');
-                    } else {
-                      Navigator.pushReplacementNamed(context, '/dashboard');
-                    }
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Welcome ${user.username}")),
+                  );
 
+                  // ROLE BASED NAVIGATION
+                  if (selectedRole == 'Parent') {
+                    Navigator.pushReplacementNamed(context, '/parentSetup');
+                  } else {
+                    Navigator.pushReplacementNamed(context, '/dashboard');
                   }
                 },
-
                 child: const Text('Login'),
               ),
 
-
               const SizedBox(height: 10),
 
-              // Signup Button
+              // SIGNUP
               TextButton(
                 onPressed: () {
                   Navigator.pushNamed(context, '/signup');
                 },
-                child: const Text('Don\'t have an account? Sign Up'),
+                child: const Text("Don't have an account? Sign Up"),
               ),
             ],
           ),
