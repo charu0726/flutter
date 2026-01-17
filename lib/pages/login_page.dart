@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/user_model.dart';
+import '../user_data.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -104,10 +105,12 @@ class _LoginPageState extends State<LoginPage> {
                     SnackBar(content: Text("Welcome ${user.username}")),
                   );
 
-                  // ROLE BASED NAVIGATION
+                  // ROLE BASED NAVIGATION + ROLE SAVE
                   if (selectedRole == 'Parent') {
+                    isParent = true; // ✅ SET ROLE
                     Navigator.pushReplacementNamed(context, '/parentSetup');
                   } else {
+                    isParent = false; // ✅ SET ROLE
                     Navigator.pushReplacementNamed(context, '/dashboard');
                   }
                 },

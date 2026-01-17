@@ -1,45 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../theme_controller.dart';
+import 'profile_settings_page.dart';
+import 'notification_settings_page.dart';
 
-// This notifier allows the theme to change across the whole app instantly
-final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.light);
-
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _isDarkMode = themeNotifier.value == ThemeMode.dark;
-
-  // Function to handle Logout
   void _handleLogout(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to log out of Vision Guard?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Logout"),
+          content: const Text(
+            "Are you sure you want to log out of Vision Guard?",
           ),
-          TextButton(
-            onPressed: () {
-              // In a real app, you'd clear user tokens here.
-              // This line navigates to a placeholder login and removes all previous routes.
-              Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-            },
-            child: const Text('Logout', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  '/',
+                  (route) => false,
+                );
+              },
+              child: const Text(
+                "Logout",
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final themeController = Provider.of<ThemeController>(context);
+    final isDarkMode = themeController.themeMode == ThemeMode.dark;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -52,61 +57,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           const SizedBox(height: 20),
 
-          // Theme Toggle Section
-          ListTile(
-            leading: Icon(
-              _isDarkMode ? Icons.dark_mode : Icons.light_mode,
-              color: _isDarkMode ? Colors.purpleAccent : Colors.orange,
+          // 🌗 DARK MODE (GLOBAL & WORKING)
+          SwitchListTile(
+            secondary: Icon(
+              isDarkMode ? Icons.dark_mode : Icons.light_mode,
             ),
             title: const Text('Dark Mode'),
-            subtitle: Text(_isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"),
-            trailing: Switch(
-              value: _isDarkMode,
-              onChanged: (value) {
-                setState(() {
-                  _isDarkMode = value;
-                  themeNotifier.value = _isDarkMode ? ThemeMode.dark : ThemeMode.light;
-                });
-              },
+            subtitle: Text(
+              isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode',
             ),
+            value: isDarkMode,
+            onChanged: (value) {
+              themeController.toggleTheme(value);
+            },
           ),
 
           const Divider(),
 
-          // Profile Settings Placeholder
+          // 👤 PROFILE SETTINGS
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Edit Profile'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfileSettingsPage(),
+                ),
+              );
+            },
           ),
 
+          // 🔔 NOTIFICATION SETTINGS
           ListTile(
             leading: const Icon(Icons.notifications_outlined),
             title: const Text('Notifications'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationSettingsPage(),
+                ),
+              );
+            },
           ),
 
           const Divider(),
 
-          // Logout Button
+          // 🚪 LOGOUT
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text(
               'Logout',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             onTap: () => _handleLogout(context),
           ),
 
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: Text(
               "Version 1.0.0",
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Colors.grey),
             ),
-          )
+          ),
         ],
       ),
     );

@@ -1,201 +1,191 @@
 import 'package:flutter/material.dart';
-import 'stats_screen.dart';
 import '../user_data.dart';
-import 'child_list_screen.dart';
+import 'stats_screen.dart';
 import 'safe_guide_screen.dart';
 import 'chatbot_screen.dart';
 import 'settings_screen.dart';
-
-
+import 'child_list_screen.dart';
 
 class UserDashboard extends StatelessWidget {
   const UserDashboard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.grey[600],
-        elevation: 0,
-        leading: const Icon(Icons.menu, color: Colors.white70),
-        actions: const [
-          Icon(Icons.notifications_none, color: Colors.white70),
-          SizedBox(width: 15),
-          Icon(Icons.share_outlined, color: Colors.white70),
-          SizedBox(width: 15),
-          Icon(Icons.search, color: Colors.white70),
-          SizedBox(width: 10),
-        ],
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final List<_DashboardItem> items = [
+      _DashboardItem(
+        label: 'View Stats',
+        icon: Icons.bar_chart,
+        colors: isDark
+            ? [Colors.deepOrange.shade700, Colors.brown.shade700]
+            : [Colors.redAccent, Colors.orangeAccent],
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const StatsScreen(title: 'Your Stats'),
+            ),
+          );
+        },
       ),
-      body: SingleChildScrollView(
+      _DashboardItem(
+        label: 'Chatbot',
+        icon: Icons.smart_toy,
+        colors: isDark
+            ? [Colors.deepPurple.shade700, Colors.purple.shade900]
+            : [Colors.purple, Colors.deepPurple],
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ChatbotScreen()),
+          );
+        },
+      ),
+      _DashboardItem(
+        label: 'Safe Guide',
+        icon: Icons.check_circle_outline,
+        colors: isDark
+            ? [Colors.amber.shade800, Colors.orange.shade900]
+            : [Colors.amber, Colors.orangeAccent],
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SafeGuideScreen()),
+          );
+        },
+      ),
+      _DashboardItem(
+        label: 'Settings',
+        icon: Icons.settings,
+        colors: isDark
+            ? [Colors.blueGrey.shade700, Colors.grey.shade800]
+            : [Colors.blueGrey, Colors.grey],
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SettingsScreen()),
+          );
+        },
+      ),
+    ];
+
+    if (isParent) {
+      items.insert(
+        2,
+        _DashboardItem(
+          label: 'Child Stats',
+          icon: Icons.group,
+          colors: isDark
+              ? [Colors.blue.shade700, Colors.indigo.shade900]
+              : [Colors.blueAccent, Colors.lightBlueAccent],
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ChildListScreen(),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text(
+          'VISION GUARD',
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+        ),
+      ),
+
+      // 🔥 THEME-AWARE BACKGROUND
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    theme.colorScheme.surface,
+                    theme.colorScheme.background,
+                  ]
+                : const [
+                    Color(0xFFE8F8F5),
+                    Color(0xFFFDFEFE),
+                    Color(0xFFEAF2F8),
+                  ],
+          ),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 30),
-              const Text(
-                'VISION GUARD',
-                style: TextStyle(
-                  fontSize: 14,
+              Text(
+                isParent ? 'Parent Dashboard' : 'User Dashboard',
+                style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.brown,
                 ),
               ),
-              const Text(
-                'User DashBoard',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF27AE60),
+              const SizedBox(height: 6),
+              Text(
+                isParent
+                    ? 'Monitor and guide your child safely'
+                    : 'Track your screen habits wisely',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 25),
+              Expanded(
+                child: GridView.builder(
+                  itemCount: items.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 1.1,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: item.onTap,
+                      child: _DashboardCard(item: item),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 40),
-
-              // First Row
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const StatsScreen(title: 'Your Stats'),
-                          ),
-                        );
-                      },
-                      child: _buildDashboardCard(
-                        label: 'View Stats',
-                        icon: Icons.bar_chart,
-                        colors: [Colors.redAccent, Colors.orangeAccent],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 15),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ChatbotScreen(),
-                        ),
-                      );
-                    },
-                    child: _buildDashboardCard(
-                      label: 'Chatbot',
-                      icon: Icons.smart_toy,
-                      colors: [Colors.purple, Colors.deepPurple],
-                    ),
-                  ),
-
-                ],
-              ),
-              const SizedBox(height: 15),
-
-              // Second Row
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildDashboardCard(
-                      label: 'parental control',
-                      icon: Icons.lock_outline,
-                      colors: [Colors.yellow[600]!, Colors.orangeAccent],
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SafeGuideScreen(),
-                          ),
-                        );
-                      },
-                      child: _buildDashboardCard(
-                        label: 'safe guide',
-                        icon: Icons.check_circle_outline,
-                        colors: [Colors.yellow[600]!, Colors.orangeAccent],
-                      ),
-                    ),
-                  ),
-
-                ],
-              ),
-              if (isParent) ...[
-                const SizedBox(height: 15),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ChildListScreen(children: parentChildren),
-                            ),
-                          );
-                        },
-                        child: _buildDashboardCard(
-                          label: 'Child Stats',
-                          icon: Icons.group,
-                          colors: [Colors.blueAccent, Colors.lightBlueAccent],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-
-              const SizedBox(height: 15),
-
-              // Bottom Centered Card
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const SettingsScreen(),
-                    ),
-                  );
-                },
-                child: _buildDashboardCard(
-                  label: 'Settings',
-                  icon: Icons.settings,
-                  colors: [Colors.grey, Colors.blueGrey],
-                ),
-              ),
-
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildDashboardCard({
-    required String label,
-    required IconData icon,
-    required List<Color> colors,
-  }) {
+class _DashboardCard extends StatelessWidget {
+  final _DashboardItem item;
+
+  const _DashboardCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
-      height: 100,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
-          colors: colors,
+          colors: item.colors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
+            color: theme.shadowColor.withOpacity(0.3),
+            blurRadius: 8,
             offset: const Offset(0, 4),
           ),
         ],
@@ -203,19 +193,32 @@ class UserDashboard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 40, color: Colors.black87),
-          const SizedBox(height: 5),
+          Icon(item.icon, size: 42, color: theme.colorScheme.onPrimary),
+          const SizedBox(height: 10),
           Text(
-            label,
+            item.label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _DashboardItem {
+  final String label;
+  final IconData icon;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  _DashboardItem({
+    required this.label,
+    required this.icon,
+    required this.colors,
+    required this.onTap,
+  });
 }
